@@ -1,0 +1,81 @@
+/*
+ * Original authors:
+ *   Copyright (C) 2023 Inria GRAPHDECO research group (george.drettakis@inria.fr)
+ *   Copyright (C) 2024 The Australian National University Prof. Hongdong Li's Lab
+ *
+ * Additional modifications:
+ *   Copyright (C) 2026 KAIST Visual Computing Lab
+ *
+ * Contact:
+ *   Kiseok Choi <cks0605@gmail.com>
+ */
+
+#ifndef cuda_voxelizer_H_INCLUDED
+#define cuda_voxelizer_H_INCLUDED
+
+#include <vector>
+#include <functional>
+
+namespace CudaVoxelizer
+{
+    class Voxelizer
+	{
+	public:
+
+		static int forward(
+			std::function<char* (size_t)> geometryBuffer,
+			std::function<char* (size_t)> binningBuffer,
+			std::function<char* (size_t)> imageBuffer,
+			const int P,
+			const int nVoxel_x, int nVoxel_y, int nVoxel_z,
+			const float sVoxel_x, float sVoxel_y, float sVoxel_z,
+			const float center_x, float center_y, float center_z,
+			const float* means3D,
+			const float* opacities,
+			const float* opacities_res,   // cvpr
+			const float* scales,
+			const float scale_modifier,
+			const float* rotations,
+			const float* cov3D_precomp,
+			const bool prefiltered,
+			float* out_volume,
+			const float* mac_basis,
+			const bool* vol_mask,
+			int* vol_contrib_cnt,
+			int* vol_contrib_cnt_metal,
+			float* vol_contrib_move_vector,
+			float* vol_contrib_move_vector_metal,
+			int* radii = nullptr,
+			bool debug = false);
+
+		static void backward(
+			const int P, int R, 
+			const int nVoxel_x, int nVoxel_y, int nVoxel_z,
+			const float sVoxel_x, float sVoxel_y, float sVoxel_z,
+			const float center_x, float center_y, float center_z,
+			const float* means3D,
+			const float* scales,
+			const float scale_modifier,
+			const float* rotations,
+			const float* cov3D_precomp,
+			const float* opacities_res,
+			const int* radii,
+			char* geom_buffer,
+			char* binning_buffer,
+			char* img_buffer,
+			const float* mac_basis,
+			const float* dL_dpix,
+			float* dL_dmean3D_norm,
+			float* dL_dconic3D,
+			float* dL_dopacity,
+			float* dL_dopacities_res,
+			float* dL_dmean3D,
+			float* dL_dcov3D,
+			float* dL_dscale,
+			float* dL_drot,
+			bool debug);
+	};
+
+};
+
+#endif
